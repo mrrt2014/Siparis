@@ -775,6 +775,50 @@
   .toast.green { border-color: var(--green); color: var(--green); }
   .toast.red { border-color: var(--red); color: var(--red); }
   .toast.blue { border-color: var(--blue); color: var(--blue); }
+
+  /* ═══ START SCREEN ═══ */
+  .start-btn {
+    background: linear-gradient(135deg, var(--green), #00a844);
+    color: #fff;
+    border: none;
+    padding: 32px 110px;
+    border-radius: 80px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 3rem;
+    letter-spacing: 3px;
+    cursor: pointer;
+    box-shadow: 0 8px 40px rgba(0,200,83,0.5);
+    transition: all 0.2s;
+  }
+  .start-btn:active { transform: scale(0.95); }
+  .admin-link {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 12px 24px;
+    cursor: pointer;
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .back-btn {
+    background: var(--card-bg);
+    border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 50px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    padding: 12px 22px;
+    cursor: pointer;
+  }
+  .back-btn:active { background: var(--blue); }
 </style>
 </head>
 <body>
@@ -782,22 +826,14 @@
 <!-- ═══ LOGIN ═══ -->
 <div class="screen active" id="screen-login">
   <div class="login-logo">🍽 SIPARIŞ</div>
-  <div class="login-subtitle">Sisteme Giriş</div>
-  <div class="login-box">
-    <div class="login-label">Mod Seç</div>
-    <input class="login-input" id="login-input" type="tel" maxlength="1" placeholder="?" autocomplete="off">
-    <button class="login-btn" onclick="doLogin()">GİRİŞ →</button>
-    <div class="login-hint">
-      <div class="hint-chip"><span>0</span> Müşteri</div>
-      <div class="hint-chip"><span>1</span> Yönetici</div>
-    </div>
-  </div>
+  <button class="start-btn" onclick="showScreen('screen-menu')">BAŞLA</button>
+  <button class="admin-link" onclick="openAdminLogin()">🔒 Yönetici</button>
 </div>
 
 <!-- ═══ MENU (Nintendo Style) ═══ -->
 <div class="screen" id="screen-menu">
   <div class="menu-header">
-    <div class="menu-title">🎮 Menü</div>
+    <div class="header-left"><button class="back-btn" onclick="showScreen('screen-login')">← Başa Dön</button><div class="menu-title">🎮 Menü</div></div>
     <button class="cart-btn" onclick="toggleCart()">
       🛒 Sepet
       <span class="cart-count" id="cart-count">0</span>
@@ -830,9 +866,12 @@
 <!-- ═══ ADMIN ═══ -->
 <div class="screen" id="screen-admin">
   <div class="admin-header">
-    <div class="admin-title">
-      <div class="live-dot"></div>
-      Yönetici Paneli
+    <div class="header-left">
+      <button class="back-btn" onclick="showScreen('screen-login')">← Başa Dön</button>
+      <div class="admin-title">
+        <div class="live-dot"></div>
+        Yönetici Paneli
+      </div>
     </div>
     <button class="add-product-btn" onclick="openAddModal()" title="Ürün Ekle">＋</button>
   </div>
@@ -867,6 +906,21 @@
     <div class="modal-actions">
       <button class="modal-cancel" onclick="closeAddModal()">İptal</button>
       <button class="modal-save" onclick="saveProduct()">Kaydet ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ADMIN PASSWORD MODAL ═══ -->
+<div class="modal-overlay" id="admin-pass-overlay">
+  <div class="modal">
+    <div class="modal-title">🔒 Yönetici Girişi</div>
+    <div class="modal-field">
+      <label>Şifre</label>
+      <input type="password" id="admin-pass-input" autocomplete="off" style="font-size:1.4rem">
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeAdminLogin()">İptal</button>
+      <button class="modal-save" onclick="checkAdminPass()">Giriş ✓</button>
     </div>
   </div>
 </div>
@@ -909,15 +963,32 @@ function initFirebase() {
 }
 
 // ═══ LOGIN ═══
-function doLogin() {
-  const val = document.getElementById('login-input').value.trim();
-  if (val === '0') showScreen('screen-menu');
-  else if (val === '1') showScreen('screen-admin');
-  else showToast('0 veya 1 gir!', 'red');
+const ADMIN_PASS = 'Yonet112233';
+
+function openAdminLogin() {
+  const inp = document.getElementById('admin-pass-input');
+  inp.value = '';
+  document.getElementById('admin-pass-overlay').classList.add('open');
+  setTimeout(() => inp.focus(), 100);
 }
 
-document.getElementById('login-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') doLogin();
+function closeAdminLogin() {
+  document.getElementById('admin-pass-overlay').classList.remove('open');
+}
+
+function checkAdminPass() {
+  const inp = document.getElementById('admin-pass-input');
+  if (inp.value === ADMIN_PASS) {
+    closeAdminLogin();
+    showScreen('screen-admin');
+  } else {
+    inp.value = '';
+    showToast('Şifre yanlış!', 'red');
+  }
+}
+
+document.getElementById('admin-pass-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkAdminPass();
 });
 
 function showScreen(id) {
